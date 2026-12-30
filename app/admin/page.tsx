@@ -118,7 +118,7 @@ export default function AdminPage() {
         setClientSecret("");
         fetchBrands();
         if (!data.checkoutWebhookId) {
-          alert("Shopify gekoppeld, maar de checkout webhook kon niet worden geregistreerd. Voeg de 'read_checkouts' scope toe aan je Shopify app om abandoned checkout mails te activeren.");
+          alert("Shopify gekoppeld, maar de checkout webhook kon niet worden geregistreerd. Controleer in je Shopify app of de scope read_checkouts is ingesteld en of Protected customer data access is aangevraagd (Settings → Access requests). Koppel daarna opnieuw om abandoned checkout mails te activeren.");
         }
       }
     } catch {
@@ -166,6 +166,7 @@ export default function AdminPage() {
                   <li>Geef de app een naam (bijv. "Review Tool") → <strong>Create</strong></li>
                   <li>Ga naar <strong>Versions</strong> → stel de API scopes in: <strong>read_orders</strong> en <strong>read_checkouts</strong> (voor abandoned checkout)</li>
                   <li>Klik <strong>Release</strong> om de versie te activeren</li>
+                  <li>Ga naar <strong>Settings → Access requests</strong> → klik bij <strong>Protected customer data access</strong> op <strong>Manage</strong>. Selecteer de klantgegevens en vink de velden <strong>Name</strong> en <strong>Email</strong> aan → <strong>Request access</strong>. Verplicht voor apps die na 10 december 2026 zijn aangemaakt; Shopify keurt dit direct goed. Staat er &ldquo;Included by default&rdquo;, dan is het al geregeld.</li>
                   <li>Ga naar <strong>Home</strong> → installeer de app op je store</li>
                   <li>Ga naar <strong>Settings</strong> → kopieer <strong>Client ID</strong> en <strong>Client Secret</strong></li>
                 </ol>
@@ -387,7 +388,7 @@ export default function AdminPage() {
                           </svg>
                           <div className="text-xs text-amber-800">
                             <p className="font-medium">Abandoned checkout mails inactief</p>
-                            <p className="mt-0.5 text-amber-700">De checkout webhook kon niet worden geregistreerd. Voeg de <strong>read_checkouts</strong> scope toe aan je Shopify app (dev.shopify.com &rarr; App &rarr; Versions &rarr; scopes), release een nieuwe versie, en koppel opnieuw.</p>
+                            <p className="mt-0.5 text-amber-700">De checkout webhook kon niet worden geregistreerd. Controleer in je Shopify app (dev.shopify.com) of de scope <strong>read_checkouts</strong> bij Versions staat en of <strong>Protected customer data access</strong> is aangevraagd onder Settings &rarr; Access requests. Release zo nodig een nieuwe versie en koppel opnieuw.</p>
                           </div>
                         </div>
                       )}
@@ -396,7 +397,7 @@ export default function AdminPage() {
                     <div className="space-y-3">
                       <p className="text-sm font-medium text-gray-700">Shopify koppelen</p>
                       <p className="text-xs text-gray-500">
-                        Ga naar <strong>dev.shopify.com</strong> &rarr; Apps &rarr; Create app. Stel bij Versions de scopes in: <strong>read_orders</strong> + <strong>read_checkouts</strong> (voor abandoned checkout mails). Release de versie, installeer de app op je store, en kopieer Client ID en Client Secret vanuit Settings.
+                        Ga naar <strong>dev.shopify.com</strong> &rarr; Apps &rarr; Create app. Stel bij Versions de scopes in: <strong>read_orders</strong> + <strong>read_checkouts</strong> (voor abandoned checkout mails). Release de versie. Vraag onder Settings &rarr; Access requests &rarr; <strong>Protected customer data access</strong> toegang aan tot klantgegevens met de velden <strong>Name</strong> en <strong>Email</strong>. Installeer daarna de app op je store en kopieer Client ID en Client Secret vanuit Settings.
                       </p>
                       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                         <input type="text" value={shopifyDomain} onChange={(e) => setShopifyDomain(e.target.value)}

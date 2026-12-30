@@ -88,7 +88,7 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
 
     if (!webhookRes.ok) {
       const err = await webhookRes.text();
-      return Response.json({ error: `Webhook registratie mislukt: ${err}` }, { status: 400 });
+      return Response.json({ error: webhookErrorMessage(webhookRes.status, err) }, { status: 400 });
     }
 
     const webhookData = await webhookRes.json();
@@ -177,4 +177,16 @@ export async function DELETE(_request: NextRequest, { params }: { params: Promis
   });
 
   return Response.json({ success: true });
+}
+
+// Translate Shopify's webhook errors into instructions the store owner can act on.
+function webhookErrorMessage(status: number, body: string): string {
+  const text = body.toLowerCase();
+  if (text.includes("protected customer data")) {
+    return "Shopify weigert de koppeling: de app heeft nog geen toegang tot klantgegevens. Ga in dev.shopify.com naar je app → Settings → Access requests, klik bij Protected customer data access op Manage, selecteer de klantgegevens met de velden Name en Email en klik op Request access. Shopify keurt dit direct goed. Klik daarna opnieuw op Koppelen.";
+  }
+  if (status === 403 || text.includes("scope")) {
+    return "Shopify weigert de koppeling: de app mist een API scope. Zet bij Versions in dev.shopify.com de scopes read_orders en read_checkouts aan, release een nieuwe versie en klik daarna opnieuw op Koppelen.";
+  }
+  return `Webhook registratie bij Shopify mislukt (status ${status}). Melding van Shopify: ${body.slice(0, 300)}`;
 }
